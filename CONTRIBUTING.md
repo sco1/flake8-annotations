@@ -19,13 +19,11 @@ A [`pre-commit`](https://pre-commit.com) configuration is also provided to creat
 $ pre-commit install
 ```
 
-[`mypy`](https://mypy-lang.org/) is also used by this project to provide static type checking. It can be invoked using:
+[`ty`](https://docs.astral.sh/ty/) is also used by this project to provide static type checking. It can be invoked using:
 
 ```text
-$ mypy .
+$ ty check .
 ```
-
-Note that `mypy` is not included as a pre-commit hook.
 
 ## Testing & Coverage
 

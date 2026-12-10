@@ -131,9 +131,7 @@ class Function:
         """
         return any(self._decorator_checker(d, check_decorators) for d in self.decorator_list)
 
-    def _decorator_checker(
-        self, decorator: AST_DECORATOR_NODES, check_decorators: set[str]
-    ) -> bool:
+    def _decorator_checker(self, decorator: ast.expr, check_decorators: set[str]) -> bool:
         """
         Check the provided decorator for a match against the provided set of check names.
 
@@ -154,8 +152,7 @@ class Function:
         elif isinstance(decorator, ast.Call):  # pragma: no branch
             # e.g. `@overload()` or `@typing.overload()`, where `decorator.func` will be `ast.Name`
             # or `ast.Attribute`, which we can check recursively
-            # Ignore typing here, the AST stub just uses `expr` as the type for `decorator.func`
-            return self._decorator_checker(decorator.func, check_decorators)  # type: ignore[arg-type]  # noqa: E501
+            return self._decorator_checker(decorator.func, check_decorators)
 
         # There shouldn't be any possible way to get here
         return False  # pragma: no cover

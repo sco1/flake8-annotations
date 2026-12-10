@@ -26,12 +26,20 @@ class Error:
     @classmethod
     def from_argument(cls, argument: Argument) -> Error:
         """Set error metadata from the input Argument object."""
-        return cls(argument.argname, argument.lineno, argument.col_offset)  # type: ignore[call-arg]
+        return cls(
+            argument.argname,
+            argument.lineno,  # ty: ignore[too-many-positional-arguments]
+            argument.col_offset,
+        )
 
     @classmethod
     def from_function(cls, function: Function) -> Error:
         """Set error metadata from the input Function object."""
-        return cls(function.name, function.lineno, function.col_offset)  # type: ignore[call-arg]
+        return cls(
+            function.name,
+            function.lineno,  # ty: ignore[too-many-positional-arguments]
+            function.col_offset,
+        )
 
     def to_flake8(self) -> tuple[int, int, str, type[t.Any]]:
         """

@@ -4,4 +4,4 @@ extend-ignore=
     # flake8-annotations
     ANN002,ANN003,ANN101,ANN102,ANN204,ANN206,
 extend-exclude=
-    .venv, error_codes.py
+    .venv
