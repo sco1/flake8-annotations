@@ -34,7 +34,7 @@ def check_source(
     overload_decorators: abc.Set[str] = frozenset(_DEFAULT_OVERLOAD_DECORATORS),
 ) -> abc.Generator[FORMATTED_ERROR, None, None]:
     """Helper for generating linting errors from the provided source code."""
-    _, lines = parse_source(src)
+    lines = src.splitlines(keepends=True)
     checker_instance = TypeHintChecker(None, lines)
 
     # Manually set flake8 configuration options, as the test suite bypasses flake8's config parser
