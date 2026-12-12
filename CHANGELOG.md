@@ -1,6 +1,10 @@
 # Changelog
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`<major>`.`<minor>`.`<patch>`)
 
+## [v3.3.2]
+### Fixed
+* #196, #151 Fix failure on files containing comments that look like type comments where they can't exist syntatically, e.g. in commented out code
+
 ## [v3.3.1]
 ### Fixed
 * Fix dispatch and `typing.overload` decorators only being recognized when they are the first decorator applied to a function

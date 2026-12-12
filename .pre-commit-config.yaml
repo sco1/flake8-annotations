@@ -25,11 +25,11 @@ repos:
     hooks:
       - id: python-check-blanket-noqa
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-check
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.3.0
+    rev: v1.4.0
     hooks:
       - id: ty
         args: [--isolated, --no-python-downloads]
