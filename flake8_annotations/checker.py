@@ -39,7 +39,14 @@ class TypeHintChecker:
         # Request `lines` here and join to allow for correct handling of input from stdin
         self.lines = lines
 
-        self.tree = ast.parse("".join(lines), type_comments=True)  # flake8 doesn't strip newlines
+        src = "".join(lines)  # flake8 doesn't strip newlines
+        try:
+            self.tree = ast.parse(src, type_comments=True)
+        except SyntaxError:
+            # A comment that looks like a type comment where none can go, e.g. `#     type: str` in
+            # commented out code, is a syntax error when parsing type comments. Parse without them
+            # instead; type comments and type ignores in this source are then not seen.
+            self.tree = ast.parse(src)
 
         # Type ignores are provided by ast at the module level & we'll need them later when deciding
         # whether or not to emit errors for a given function
