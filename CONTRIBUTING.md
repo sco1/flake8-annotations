@@ -34,3 +34,7 @@ $ tox
 ```
 
 Details on missing coverage, including in the test suite, are provided in the report to allow the user to generate additional tests for full coverage. Full code coverage is expected for the majority of code contributed to this project.
+
+## AI Contributions
+
+AI contributions are not unwelcome, but contributors MUST disclose when AI tools have materially contributed to the submitted content. Contributors take ownership of, and are expected to fully review and understand all AI output. Low-effort submissions that appear to be unreviewed AI output may be rejected without feedback.

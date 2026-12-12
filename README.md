@@ -31,7 +31,7 @@ cog.out(
 ]]] -->
 ```bash
 $ flake8 --version
-7.5.0 (flake8-annotations: 3.3.1, mccabe: 0.7.0, pycodestyle: 2.15.0, pyflakes: 4.1.0) CPython 3.15.1 on Darwin
+7.5.0 (flake8-annotations: 3.3.2, mccabe: 0.7.0, pycodestyle: 2.15.0, pyflakes: 4.1.0) CPython 3.15.1 on Darwin
 ```
 <!-- [[[end]]] -->
 
