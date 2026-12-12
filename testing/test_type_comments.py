@@ -78,3 +78,67 @@ def test_misplaced_type_comment(src: str, lineno: int) -> None:
     # These comments are a syntax error when parsing type comments, so the checker falls back to a
     # parse without them
     assert simplify_errors(check_source(src)) == [(lineno, "ANN001"), (lineno, "ANN201")]
+
+
+MISPLACED_TYPE_COMMENT_IGNORES = (
+    (
+        dedent("""\
+            # type: ignore
+            # class A():
+            #     type: str
+
+            def foo(a):
+                ...
+            """),
+        [],
+    ),
+    (
+        dedent("""\
+            # class A():
+            #     type: str
+
+            def foo(a):  # type: ignore
+                ...
+            """),
+        [],
+    ),
+    (
+        dedent("""\
+            # class A():
+            #     type: str
+
+            def foo(a):  #type:ignore[misc]
+                ...
+            """),
+        [],
+    ),
+    (
+        dedent("""\
+            # class A():
+            #     type: str
+
+            def foo(a):  # type: ignore_me
+                ...
+            """),
+        [],
+    ),
+    (
+        dedent("""\
+            # class A():
+            #     type: str
+
+            def foo(a):  # type: ignored
+                ...
+            """),
+        [(4, "ANN001"), (4, "ANN201")],
+    ),
+)
+
+
+@pytest.mark.parametrize(("src", "expected"), MISPLACED_TYPE_COMMENT_IGNORES)
+def test_misplaced_type_comment_keeps_type_ignores(
+    src: str, expected: list[tuple[int, str]]
+) -> None:
+    # Type ignores are located from the source's comments when falling back to a parse without type
+    # comments
+    assert simplify_errors(check_source(src, respect_type_ignore=True)) == expected

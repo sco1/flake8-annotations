@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import io
+import re
+import tokenize
 import typing as t
 from argparse import Namespace
 from collections import abc
@@ -41,16 +44,20 @@ class TypeHintChecker:
 
         src = "".join(lines)  # flake8 doesn't strip newlines
         try:
+            # Type ignores are provided by ast at the module level & we'll need them later when
+            # deciding whether or not to emit errors for a given function
             self.tree = ast.parse(src, type_comments=True)
+            self._type_ignore_lineno = {ti.lineno for ti in self.tree.type_ignores}
         except SyntaxError:
-            # A comment that looks like a type comment where none can go, e.g. `#     type: str` in
-            # commented out code, is a syntax error when parsing type comments. Parse without them
-            # instead; type comments and type ignores in this source are then not seen.
+            # ast raises a syntax error when encountering a comment that looks like a type comment
+            # where none can go, e.g. `#     type: str` in commented out code. Parsing with
+            # `type_comments=False` resolves the issue but then provides no type comments/ignores,
+            # so we locate type ignores ourselves.
+            #
+            # Tokenizing only in the fallback case avoids the overhead of requesting from flake8,
+            # which would then be tokenizing every source file
             self.tree = ast.parse(src)
-
-        # Type ignores are provided by ast at the module level & we'll need them later when deciding
-        # whether or not to emit errors for a given function
-        self._type_ignore_lineno = {ti.lineno for ti in self.tree.type_ignores}
+            self._type_ignore_lineno = _find_type_ignores(src)
 
         # Module-level ignores are only considered when provided as the sole contents of the first
         # line of the module. Since ast only provides the line number of a type ignore comment, a
@@ -284,6 +291,21 @@ class TypeHintChecker:
         # Store decorator lists as sets for easier lookup
         cls.dispatch_decorators = set(options.dispatch_decorators)
         cls.overload_decorators = set(options.overload_decorators)
+
+
+# Adapted from CPython's lexer, see: type_comment_prefix in Parser/lexer/lexer.c
+# `#`, optional whitespace, `type:`, optional whitespace, `ignore`, then the end of the comment or
+# an ASCII non-alphanumeric character
+_TYPE_IGNORE_RE = re.compile(r"#[ \t]*type:[ \t]*ignore(?![0-9A-Za-z]|[^\x00-\x7f])")
+
+
+def _find_type_ignores(src: str) -> set[int]:
+    """Return the line numbers of the `# type: ignore` comments in the provided source."""
+    return {
+        tok.start[0]
+        for tok in tokenize.generate_tokens(io.StringIO(src).readline)
+        if tok.type == tokenize.COMMENT and _TYPE_IGNORE_RE.match(tok.string)
+    }
 
 
 def classify_error(function: Function, arg: Argument) -> error_codes.Error:
